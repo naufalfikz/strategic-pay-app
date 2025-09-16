@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panduan Interaktif untuk Rencana Gaji Strategis</title>
+    <!-- Chosen Palette: Calm Harmony (#F5F5F3, #3C3C3C, #4A7C59, #A3B18A) -->
+    <!-- Application Structure Plan: Aplikasi ini dirancang sebagai dasbor interaktif satu halaman untuk menyederhanakan konsep kompleks dari Bab 11. Struktur ini memandu pengguna dari konsep dasar ke alat praktis. Dimulai dengan 'Fondasi' (mengapa), berlanjut ke 'Evaluasi Jabatan' (apa), inti dari aplikasi adalah bagian 'Membangun Rencana Gaji' (bagaimana), di mana pengguna dapat secara interaktif memanipulasi data untuk melihat bagaimana kurva gaji dan tingkatan gaji terbentuk. Bagian terakhir, 'Topik Lanjutan', memberikan informasi tambahan. Struktur ini dipilih untuk memfasilitasi pembelajaran aktif dan pemahaman, mengubah proses 16 langkah yang padat teks menjadi pengalaman yang menarik dan visual. -->
+    <!-- Visualization & Content Choices: 
+        - Fondasi & Topik Lanjutan -> Goal: Inform -> Method: Kartu dan tab interaktif yang dikelola oleh JS untuk menyajikan teks ringkas dan menjaga antarmuka tetap bersih. Justification: Efisien untuk menyampaikan informasi teoretis tanpa membebani pengguna.
+        - Proses Evaluasi Jabatan -> Goal: Organize/Compare -> Method: Diagram alur sederhana yang dibuat dengan HTML/Tailwind untuk memvisualisasikan proses. Justification: Mengklarifikasi hubungan antar langkah-langkah.
+        - Membangun Rencana Gaji -> Goal: Demonstrate Change & Relationships -> Method: Dasbor interaktif dengan input pengguna (slider) dan chart scatter plot dinamis menggunakan Chart.js (Canvas). Interaksi pengguna memicu pembaruan chart secara real-time. Justification: Ini adalah cara paling efektif untuk mengajarkan hubungan sebab-akibat antara evaluasi jabatan, data pasar, dan struktur gaji, memungkinkan pembelajaran melalui eksperimen. Library/Method: Chart.js (Canvas).
+        - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F5F5F3;
+            color: #3C3C3C;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+        .nav-link {
+            transition: all 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link.active, .nav-link:hover {
+            border-bottom-color: #4A7C59;
+            color: #4A7C59;
+        }
+        .tab-button {
+            transition: all 0.3s;
+        }
+        .tab-button.active {
+            background-color: #4A7C59;
+            color: white;
+        }
+        .card {
+            background-color: #FFFFFF;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .btn-primary {
+            background-color: #4A7C59;
+            color: white;
+            transition: background-color 0.3s;
+        }
+        .btn-primary:hover {
+            background-color: #5F996B;
+        }
+        .btn-secondary {
+            background-color: #A3B18A;
+            color: white;
+            transition: background-color 0.3s;
+        }
+        .btn-secondary:hover {
+            background-color: #B7C49D;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #4A7C59;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: #4A7C59;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="bg-white shadow-md sticky top-0 z-10">
+        <nav class="container mx-auto px-6 py-4">
+            <ul class="flex justify-center space-x-4 md:space-x-8">
+                <li><a href="#foundations" class="nav-link font-medium active">Fondasi</a></li>
+                <li><a href="#evaluation" class="nav-link font-medium">Evaluasi Jabatan</a></li>
+                <li><a href="#plan" class="nav-link font-medium">Membangun Rencana Gaji</a></li>
+                <li><a href="#advanced" class="nav-link font-medium">Topik Lanjutan</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-8">
+        <section id="intro" class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-[#4A7C59] mb-4">Panduan Interaktif untuk Rencana Gaji Strategis</h1>
+            <p class="text-lg md:text-xl max-w-3xl mx-auto">Berikut adalah panduan untuk memahami bagaimana cara membangun rencana kompensasi yang adil secara internal, kompetitif secara eksternal, dan selaras dengan tujuan strategis perusahaan Anda.</p>
+        </section>
+
+        <section id="foundations" class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-8">Fondasi Gaji Strategis</h2>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="card p-6">
+                    <h3 class="font-bold text-xl mb-2 text-[#4A7C59]">Kesejajaran Strategis</h3>
+                    <p>Rencana kompensasi harus mendukung strategi bisnis secara keseluruhan. Ini berarti paket imbalan harus mendorong perilaku karyawan yang dibutuhkan perusahaan untuk mencapai tujuannya.</p>
+                </div>
+                <div class="card p-6">
+                    <h3 class="font-bold text-xl mb-2 text-[#4A7C59]">Ekuitas (Keadilan)</h3>
+                    <p>Karyawan harus merasa diperlakukan adil. Ini mencakup ekuitas internal (gaji adil dibandingkan pekerjaan lain di perusahaan), ekuitas eksternal (gaji kompetitif dengan pasar), dan ekuitas individual (berdasarkan kinerja).</p>
+                </div>
+                <div class="card p-6">
+                    <h3 class="font-bold text-xl mb-2 text-[#4A7C59]">Faktor Legal</h3>
+                    <p>Undang-undang dan peraturan (seperti upah minimum dan upah lembur) menetapkan batasan hukum dalam merancang rencana gaji. Kepatuhan hukum adalah suatu keharusan untuk menghindari sanksi.</p>
+                </div>
+                <div class="card p-6">
+                    <h3 class="font-bold text-xl mb-2 text-[#4A7C59]">Kebijakan Gaji</h3>
+                    <p>Perusahaan harus menetapkan kebijakan yang jelas mengenai kenaikan gaji, promosi, dan bagaimana perusahaan memposisikan dirinya di pasar (misalnya, membayar di atas rata-rata pasar untuk menarik talenta terbaik).</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="evaluation" class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-8">Evaluasi Jabatan: Menentukan Nilai Internal</h2>
+            <p class="text-center max-w-3xl mx-auto mb-8">Evaluasi jabatan adalah perbandingan formal dan sistematis dari pekerjaan untuk menentukan nilai relatif satu pekerjaan terhadap yang lain. Ini adalah dasar untuk memastikan ekuitas internal.</p>
+            
+            <div class="bg-white p-8 rounded-lg shadow-lg">
+                <div class="flex justify-center mb-6">
+                    <div id="eval-tabs" class="inline-flex rounded-md shadow-sm" role="group">
+                        <button type="button" class="tab-button active py-2 px-4 text-sm font-medium rounded-l-lg border border-gray-200" data-target="ranking">Metode Peringkat</button>
+                        <button type="button" class="tab-button py-2 px-4 text-sm font-medium border-t border-b border-gray-200" data-target="classification">Metode Klasifikasi</button>
+                        <button type="button" class="tab-button py-2 px-4 text-sm font-medium rounded-r-md border border-gray-200" data-target="point">Metode Poin</button>
+                    </div>
+                </div>
+
+                <div id="eval-content">
+                    <div id="ranking" class="tab-content">
+                        <h4 class="font-bold text-lg mb-2 text-[#4A7C59]">Metode Peringkat (Ranking Method)</h4>
+                        <p>Metode evaluasi jabatan paling sederhana. Setiap pekerjaan diperingkatkan secara relatif terhadap pekerjaan lain, biasanya berdasarkan faktor keseluruhan seperti 'kesulitan pekerjaan'. Metode ini cepat tetapi subjektif dan tidak menunjukkan *seberapa besar* perbedaan nilai antar pekerjaan.</p>
+                    </div>
+                    <div id="classification" class="tab-content hidden">
+                        <h4 class="font-bold text-lg mb-2 text-[#4A7C59]">Metode Klasifikasi (Classification Method)</h4>
+                        <p>Pekerjaan dikategorikan ke dalam kelompok atau 'kelas' yang telah ditentukan sebelumnya. Setiap kelas memiliki deskripsi umum, dan pekerjaan dimasukkan ke dalam kelas yang paling sesuai. Contohnya adalah sistem Tingkatan Umum (GS) di pemerintahan.</p>
+                    </div>
+                    <div id="point" class="tab-content hidden">
+                        <h4 class="font-bold text-lg mb-2 text-[#4A7C59]">Metode Poin (Point Method)</h4>
+                        <p>Metode yang paling populer dan kuantitatif. Sejumlah faktor yang dapat dikompensasi (seperti keterampilan, upaya, tanggung jawab) diidentifikasi. Setiap pekerjaan kemudian dinilai berdasarkan sejauh mana setiap faktor ada, dan total poin menentukan nilai relatif pekerjaan tersebut. Simulator di bagian selanjutnya menggunakan pendekatan ini.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="plan" class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-8">Membangun Rencana Gaji yang Kompetitif di Pasar</h2>
+            <p class="text-center max-w-4xl mx-auto mb-8">Bagian ini adalah simulator interaktif yang memandu Anda melalui proses inti pembuatan struktur gaji. Gunakan slider untuk mengevaluasi beberapa pekerjaan 'benchmark' berdasarkan faktor-faktor yang dapat dikompensasi. Amati bagaimana evaluasi Anda dan data pasar membentuk kurva gaji dan tingkatan gaji perusahaan.</p>
+
+            <div class="bg-white p-6 md:p-8 rounded-lg shadow-lg">
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <div id="controls" class="lg:col-span-1">
+                        <h3 class="font-bold text-xl mb-4 border-b pb-2">Evaluasi Pekerjaan Benchmark</h3>
+                        <div id="job-sliders"></div>
+                        <div class="mt-6 flex flex-col space-y-2">
+                           <button id="toggleMarketData" class="btn-primary py-2 px-4 rounded-lg font-medium">Tampilkan Data Pasar</button>
+                           <button id="resetData" class="btn-secondary py-2 px-4 rounded-lg font-medium">Atur Ulang Data</button>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2">
+                        <h3 class="font-bold text-xl mb-4 text-center">Kurva Gaji</h3>
+                         <div class="chart-container">
+                            <canvas id="wageCurveChart"></canvas>
+                        </div>
+                        <p id="chart-description" class="text-center text-sm mt-2 text-gray-600">Chart ini memplot total poin evaluasi jabatan (sumbu X) terhadap tingkat gaji saat ini (sumbu Y).</p>
+                    </div>
+                </div>
+                 <div id="pay-grade-section" class="mt-8 pt-4 border-t hidden">
+                    <h3 class="font-bold text-xl mb-4 text-center">Struktur Tingkatan Gaji yang Dihasilkan</h3>
+                    <p id="red-circle-info" class="text-center text-sm text-red-600 mb-4 hidden">Catatan: Tarif lingkaran merah (red circle) berada di atas rentang maksimum untuk tingkatannya dan memerlukan penyesuaian.</p>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tingkat Gaji</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rentang Poin</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rentang Gaji (per Jam)</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Titik Tengah</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pay-grades-table" class="bg-white divide-y divide-gray-200">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="advanced" class="mb-16">
+             <h2 class="text-3xl font-bold text-center mb-8">Topik Lanjutan dalam Kompensasi</h2>
+             <div class="bg-white p-8 rounded-lg shadow-lg">
+                <div class="flex justify-center mb-6">
+                    <div id="advanced-tabs" class="inline-flex rounded-md shadow-sm" role="group">
+                        <button type="button" class="tab-button active py-2 px-4 text-sm font-medium rounded-l-lg border border-gray-200" data-target="competency">Gaji Berbasis Kompetensi</button>
+                        <button type="button" class="tab-button py-2 px-4 text-sm font-medium border-t border-b border-gray-200" data-target="broadbanding">Broadbanding</button>
+                        <button type="button" class="tab-button py-2 px-4 text-sm font-medium rounded-r-md border border-gray-200" data-target="worth">Nilai Setara</button>
+                    </div>
+                </div>
+                 <div id="advanced-content">
+                     <div id="competency" class="tab-content">
+                        <h4 class="font-bold text-lg mb-2 text-[#4A7C59]">Gaji Berbasis Kompetensi (Competency-Based Pay)</h4>
+                        <p>Karyawan dibayar berdasarkan rentang, kedalaman, dan jenis keterampilan serta pengetahuan yang mereka miliki, bukan berdasarkan jabatan yang mereka pegang. Pendekatan ini mendorong pembelajaran dan fleksibilitas, terutama di lingkungan kerja yang dinamis dan berbasis tim.</p>
+                     </div>
+                     <div id="broadbanding" class="tab-content hidden">
+                        <h4 class="font-bold text-lg mb-2 text-[#4A7C59]">Broadbanding</h4>
+                        <p>Menggabungkan beberapa tingkatan dan rentang gaji menjadi beberapa 'pita' (band) yang lebar. Setiap pita berisi rentang pekerjaan dan tingkat gaji yang lebih luas. Broadbanding memberikan fleksibilitas yang lebih besar dalam pemindahan karyawan dan pengembangan karir tanpa harus selalu ada promosi formal.</p>
+                     </div>
+                     <div id="worth" class="tab-content hidden">
+                        <h4 class="font-bold text-lg mb-2 text-[#4A7C59]">Nilai Setara (Comparable Worth)</h4>
+                        <p>Konsep bahwa pekerjaan yang berbeda tetapi memiliki nilai yang sebanding bagi perusahaan (misalnya, diukur dengan poin evaluasi jabatan) harus dibayar sama. Ini adalah konsep penting dalam mengatasi kesenjangan gaji berdasarkan gender, misalnya antara pekerjaan yang didominasi wanita dan pekerjaan yang didominasi pria dengan tuntutan yang serupa.</p>
+                     </div>
+                 </div>
+             </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-6 bg-white mt-8">
+        <p class="text-sm text-gray-500">Aplikasi Interaktif dibuat berdasarkan Bab 11 dari "Human Resource Management, Edisi ke-15" oleh Gary Dessler.</p>
+    </footer>
+
+    <script>
+        // Data dan Logika Aplikasi
+        const compensableFactors = ['Keterampilan', 'Upaya', 'Tanggung Jawab'];
+        const initialJobsData = [
+            { name: 'Asisten Administratif', currentPay: 18.50, marketPay: 19.00, points: { 'Keterampilan': 40, 'Upaya': 30, 'Tanggung Jawab': 35 } },
+            { name: 'Akuntan Staf', currentPay: 28.00, marketPay: 29.50, points: { 'Keterampilan': 70, 'Upaya': 50, 'Tanggung Jawab': 65 } },
+            { name: 'Supervisor Produksi', currentPay: 35.00, marketPay: 36.00, points: { 'Keterampilan': 65, 'Upaya': 80, 'Tanggung Jawab': 85 } },
+            { name: 'Manajer Pemasaran', currentPay: 45.00, marketPay: 48.00, points: { 'Keterampilan': 85, 'Upaya': 70, 'Tanggung Jawab': 90 } },
+            { name: 'Analis TI Senior', currentPay: 52.00, marketPay: 55.00, points: { 'Keterampilan': 95, 'Upaya': 60, 'Tanggung Jawab': 80 } }
+        ];
+
+        let jobsData = JSON.parse(JSON.stringify(initialJobsData)); // Deep copy for reset functionality
+        let wageCurveChart;
+        let marketDataVisible = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initControls();
+            initChart();
+            setupNavLinks();
+            setupTabs('eval-tabs', 'eval-content');
+            setupTabs('advanced-tabs', 'advanced-content');
+            document.getElementById('toggleMarketData').addEventListener('click', toggleMarketData);
+            document.getElementById('resetData').addEventListener('click', resetData);
+        });
+
+        function setupNavLinks() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    document.querySelector(link.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+                });
+            });
+             // Highlight nav link on scroll
+            const sections = document.querySelectorAll('main section');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.toggle('active', link.getAttribute('href').substring(1) === entry.target.id);
+                        });
+                    }
+                });
+            }, { rootMargin: "-50% 0px -50% 0px" });
+            sections.forEach(section => observer.observe(section));
+        }
+
+        function setupTabs(tabContainerId, contentContainerId) {
+            const tabButtons = document.querySelectorAll(`#${tabContainerId} .tab-button`);
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    const targetId = button.dataset.target;
+                    document.querySelectorAll(`#${contentContainerId} .tab-content`).forEach(content => {
+                        content.classList.toggle('hidden', content.id !== targetId);
+                    });
+                });
+            });
+        }
+        
+        function calculateTotalPoints(job) {
+            return compensableFactors.reduce((total, factor) => total + job.points[factor], 0);
+        }
+
+        function initControls() {
+            const container = document.getElementById('job-sliders');
+            container.innerHTML = '';
+            jobsData.forEach((job, index) => {
+                const jobDiv = document.createElement('div');
+                jobDiv.className = 'mb-4 p-4 border rounded-lg bg-gray-50';
+                
+                const jobTitle = document.createElement('h4');
+                jobTitle.className = 'font-semibold mb-2';
+                jobTitle.textContent = job.name;
+                jobDiv.appendChild(jobTitle);
+
+                compensableFactors.forEach(factor => {
+                    const factorDiv = document.createElement('div');
+                    const label = document.createElement('label');
+                    label.className = 'text-sm';
+                    label.textContent = `${factor}: `;
+                    const valueSpan = document.createElement('span');
+                    valueSpan.id = `value-${index}-${factor}`;
+                    valueSpan.textContent = job.points[factor];
+                    label.appendChild(valueSpan);
+
+                    const slider = document.createElement('input');
+                    slider.type = 'range';
+                    slider.min = 10;
+                    slider.max = 100;
+                    slider.value = job.points[factor];
+                    slider.className = 'w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer';
+                    slider.addEventListener('input', (e) => {
+                        jobsData[index].points[factor] = parseInt(e.target.value);
+                        document.getElementById(`value-${index}-${factor}`).textContent = e.target.value;
+                        updateChart();
+                    });
+                    
+                    factorDiv.appendChild(label);
+                    factorDiv.appendChild(slider);
+                    jobDiv.appendChild(factorDiv);
+                });
+                container.appendChild(jobDiv);
+            });
+        }
+        
+        function getRegressionLine(data) {
+            const n = data.length;
+            if (n === 0) return { slope: 0, intercept: 0 };
+
+            let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+            data.forEach(p => {
+                sumX += p.x;
+                sumY += p.y;
+                sumXY += p.x * p.y;
+                sumXX += p.x * p.x;
+            });
+            
+            const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+            const intercept = (sumY - slope * sumX) / n;
+            return { slope, intercept };
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('wageCurveChart').getContext('2d');
+            const data = {
+                datasets: [{
+                    label: 'Gaji Internal Saat Ini',
+                    data: [],
+                    backgroundColor: '#4A7C59',
+                    borderColor: '#4A7C59',
+                    pointRadius: 6,
+                    pointHoverRadius: 8,
+                }, {
+                    label: 'Garis Tren Internal',
+                    data: [],
+                    type: 'line',
+                    borderColor: '#4A7C59',
+                    borderWidth: 2,
+                    fill: false,
+                    pointRadius: 0
+                }, {
+                    label: 'Gaji Pasar',
+                    data: [],
+                    backgroundColor: '#A3B18A',
+                    borderColor: '#A3B18A',
+                    pointRadius: 6,
+                    pointHoverRadius: 8,
+                    hidden: true
+                }, {
+                    label: 'Garis Tren Pasar',
+                    data: [],
+                    type: 'line',
+                    borderColor: '#A3B18A',
+                    borderWidth: 2,
+                    fill: false,
+                    pointRadius: 0,
+                    hidden: true
+                }]
+            };
+
+            wageCurveChart = new Chart(ctx, {
+                type: 'scatter',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Total Poin Evaluasi Jabatan' }
+                        },
+                        y: {
+                            title: { display: true, text: 'Gaji per Jam (Rp)' },
+                            beginAtZero: true
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const jobIndex = context.dataIndex;
+                                    const datasetIndex = context.datasetIndex;
+                                    const job = jobsData[jobIndex];
+                                    if(datasetIndex === 0 || datasetIndex === 2){
+                                       return `${job.name}: (${context.parsed.x} poin, Rp ${context.parsed.y.toFixed(2)})`;
+                                    }
+                                    return '';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            updateChart();
+        }
+
+        function updateChart() {
+            const internalData = jobsData.map(job => ({ x: calculateTotalPoints(job), y: job.currentPay }));
+            const marketData = jobsData.map(job => ({ x: calculateTotalPoints(job), y: job.marketPay }));
+
+            const internalRegression = getRegressionLine(internalData);
+            const marketRegression = getRegressionLine(marketData);
+
+            const minX = Math.min(...internalData.map(p => p.x));
+            const maxX = Math.max(...internalData.map(p => p.x));
+            
+            wageCurveChart.data.datasets[0].data = internalData;
+            wageCurveChart.data.datasets[1].data = [{x: minX, y: internalRegression.slope * minX + internalRegression.intercept}, {x: maxX, y: internalRegression.slope * maxX + internalRegression.intercept}];
+            wageCurveChart.data.datasets[2].data = marketData;
+            wageCurveChart.data.datasets[3].data = [{x: minX, y: marketRegression.slope * minX + marketRegression.intercept}, {x: maxX, y: marketRegression.slope * maxX + marketRegression.intercept}];
+            
+            wageCurveChart.update();
+            updatePayGrades();
+        }
+
+        function toggleMarketData() {
+            marketDataVisible = !marketDataVisible;
+            wageCurveChart.data.datasets[2].hidden = !marketDataVisible;
+            wageCurveChart.data.datasets[3].hidden = !marketDataVisible;
+            wageCurveChart.update();
+            
+            const button = document.getElementById('toggleMarketData');
+            const description = document.getElementById('chart-description');
+            
+            if (marketDataVisible) {
+                button.textContent = 'Sembunyikan Data Pasar';
+                button.classList.replace('btn-primary', 'btn-secondary');
+                description.textContent = "Chart sekarang membandingkan Gaji Internal (hijau) dengan Gaji Pasar (abu-abu). Perhatikan perbedaannya.";
+            } else {
+                button.textContent = 'Tampilkan Data Pasar';
+                button.classList.replace('btn-secondary', 'btn-primary');
+                description.textContent = "Chart ini memplot total poin evaluasi jabatan (sumbu X) terhadap tingkat gaji saat ini (sumbu Y).";
+            }
+             updatePayGrades();
+        }
+
+        function resetData() {
+            jobsData = JSON.parse(JSON.stringify(initialJobsData));
+            marketDataVisible = false;
+            initControls();
+            updateChart();
+
+            const button = document.getElementById('toggleMarketData');
+            button.textContent = 'Tampilkan Data Pasar';
+            button.classList.replace('btn-secondary', 'btn-primary');
+            document.getElementById('chart-description').textContent = "Chart ini memplot total poin evaluasi jabatan (sumbu X) terhadap tingkat gaji saat ini (sumbu Y).";
+            wageCurveChart.data.datasets[2].hidden = true;
+            wageCurveChart.data.datasets[3].hidden = true;
+            wageCurveChart.update();
+        }
+
+        function updatePayGrades() {
+            document.getElementById('pay-grade-section').classList.remove('hidden');
+            const tableBody = document.getElementById('pay-grades-table');
+            tableBody.innerHTML = '';
+            
+            const redCircleInfo = document.getElementById('red-circle-info');
+            redCircleInfo.classList.add('hidden');
+
+            const points = jobsData.map(job => calculateTotalPoints(job));
+            const minPoints = Math.min(...points);
+            const maxPoints = Math.max(...points);
+            
+            const numGrades = 4;
+            const gradeWidth = (maxPoints - minPoints) / numGrades;
+
+            const regression = getRegressionLine(jobsData.map(job => ({ x: calculateTotalPoints(job), y: job.currentPay })));
+
+            for (let i = 0; i < numGrades; i++) {
+                const gradeMinPoints = Math.round(minPoints + (i * gradeWidth));
+                const gradeMaxPoints = Math.round(minPoints + ((i + 1) * gradeWidth));
+                
+                const midPointValue = gradeMinPoints + (gradeWidth / 2);
+                const midPay = regression.slope * midPointValue + regression.intercept;
+
+                const payRangeMin = (midPay * 0.85).toFixed(2);
+                const payRangeMax = (midPay * 1.15).toFixed(2);
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">${i + 1}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">${gradeMinPoints} - ${gradeMaxPoints}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">Rp ${payRangeMin} - Rp ${payRangeMax}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">Rp ${midPay.toFixed(2)}</td>
+                `;
+                tableBody.appendChild(row);
+            }
+            
+            // Check for red circle rates
+            jobsData.forEach(job => {
+                const totalPoints = calculateTotalPoints(job);
+                 for (let i = 0; i < numGrades; i++) {
+                    const gradeMinPoints = Math.round(minPoints + (i * gradeWidth));
+                    const gradeMaxPoints = Math.round(minPoints + ((i + 1) * gradeWidth));
+                    if(totalPoints >= gradeMinPoints && totalPoints <= gradeMaxPoints) {
+                        const midPointValue = gradeMinPoints + (gradeWidth / 2);
+                        const midPay = regression.slope * midPointValue + regression.intercept;
+                        const payRangeMax = midPay * 1.15;
+                        if(job.currentPay > payRangeMax){
+                             redCircleInfo.classList.remove('hidden');
+                             const point = wageCurveChart.data.datasets[0].data.find(p => p.x === totalPoints && p.y === job.currentPay);
+                             if (point) {
+                                let pointIndex = wageCurveChart.data.datasets[0].data.indexOf(point);
+                                wageCurveChart.data.datasets[0].borderColor = wageCurveChart.data.datasets[0].borderColor || [];
+                                wageCurveChart.data.datasets[0].borderWidth = wageCurveChart.data.datasets[0].borderWidth || [];
+
+                                const defaultBorderColor = '#4A7C59';
+                                if (!Array.isArray(wageCurveChart.data.datasets[0].borderColor)) {
+                                     wageCurveChart.data.datasets[0].borderColor = new Array(jobsData.length).fill(defaultBorderColor);
+                                }
+                                wageCurveChart.data.datasets[0].borderColor[pointIndex] = 'red';
+                                wageCurveChart.data.datasets[0].borderWidth[pointIndex] = 3;
+                             }
+                        }
+                    }
+                 }
+            });
+             wageCurveChart.update();
+        }
+
+    </script>
+</body>
+</html>
